@@ -1,0 +1,16 @@
+<div class="relative inline-block">
+  <div #pdfContainer></div>
+  
+  <!-- Overlay Fields -->
+  @for (field of fields; track field.id) {
+    <div 
+      class="absolute border-2 border-blue-500 bg-blue-100/50 flex items-center justify-center cursor-pointer"
+      [style.left.px]="field.x"
+      [style.top.px]="field.y"
+      [style.width.px]="field.w"
+      [style.height.px]="field.h"
+    >
+      <span class="text-xs font-bold text-blue-700">Field</span>
+    </div>
+  }
+</div>

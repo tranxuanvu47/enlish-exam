@@ -1,0 +1,45 @@
+<div class="p-6">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold text-gray-800">Teacher Dashboard</h1>
+    <a routerLink="/teacher/exams/create" class="bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700 transition">
+      + Create New Exam
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- Quick Stats -->
+    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+      <h3 class="text-gray-500 text-sm font-medium">Total Exams</h3>
+      <p class="text-3xl font-bold text-gray-800 mt-2">1</p>
+    </div>
+    
+    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+      <h3 class="text-gray-500 text-sm font-medium">Active Students</h3>
+      <p class="text-3xl font-bold text-gray-800 mt-2">1</p>
+    </div>
+  </div>
+
+  <div class="mt-8">
+    <h2 class="text-xl font-semibold mb-4 text-gray-800">Recent Exams</h2>
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+      <table class="w-full text-left">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="p-4 text-gray-600 font-medium border-b">Title</th>
+            <th class="p-4 text-gray-600 font-medium border-b">Status</th>
+            <th class="p-4 text-gray-600 font-medium border-b">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hover:bg-gray-50">
+            <td class="p-4 border-b">English Proficiency Test (Sample)</td>
+            <td class="p-4 border-b"><span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">Published</span></td>
+            <td class="p-4 border-b">
+              <a href="/exam/take/sample-exam-id" class="text-blue-600 hover:text-blue-800 text-sm">Preview</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

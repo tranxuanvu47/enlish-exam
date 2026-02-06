@@ -1,0 +1,168 @@
+<div class="p-6 w-full">
+  <h1 class="text-2xl mb-4 font-bold">Create New Exam</h1>
+  
+  <mat-stepper [linear]="true" #stepper>
+    <mat-step [stepControl]="examForm">
+      <form [formGroup]="examForm">
+        <ng-template matStepLabel>Exam Details</ng-template>
+        
+        <div class="flex flex-col gap-4 max-w-md mt-4">
+          <mat-form-field appearance="outline">
+            <mat-label>Exam Title</mat-label>
+            <input matInput formControlName="title" placeholder="e.g. TOEIC Reading Test 1">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Type</mat-label>
+            <mat-select formControlName="type">
+              <mat-option value="READING">Reading</mat-option>
+              <mat-option value="LISTENING">Listening</mat-option>
+              <mat-option value="SPEAKING">Speaking</mat-option>
+            </mat-select>
+          </mat-form-field>
+          
+          <div>
+            <button mat-raised-button color="primary" matStepperNext>Next</button>
+          </div>
+        </div>
+      </form>
+    </mat-step>
+
+    <mat-step>
+      <ng-template matStepLabel>Add Sections</ng-template>
+      <div class="p-4 bg-gray-50 rounded">
+        
+        <div *ngIf="!pdfUrl" class="flex flex-col items-center justify-center p-8 border-2 border-dashed border-gray-300 rounded-lg bg-white">
+          <mat-icon class="text-4xl text-gray-400 mb-2 w-10 h-10">cloud_upload</mat-icon>
+          <p class="mb-4 text-gray-600">Upload a PDF exam paper to start adding questions.</p>
+          <input type="file" #fileInput (change)="onFileSelected($event)" accept="application/pdf" class="hidden">
+          <button mat-raised-button color="primary" (click)="fileInput.click()">
+            Select PDF File
+          </button>
+        </div>
+
+        <div *ngIf="pdfUrl">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-medium">Exam Content</h3>
+            <button mat-stroked-button color="warn" (click)="pdfUrl = null">
+              <mat-icon>delete</mat-icon> Remove PDF
+            </button>
+          </div>
+
+          <div class="grid grid-cols-12 gap-6">
+            <!-- Left Column: PDF Viewer -->
+            <div class="col-span-12 lg:col-span-8">
+              <div id="pdfViewerContainer" class="bg-gray-100 p-2 rounded border" style="height: calc(100vh - 250px); overflow-y: auto;">
+                 <app-pdf-editor [pdfUrl]="pdfUrl || ''" (fieldCreated)="onPdfFieldCreated($event)"></app-pdf-editor>
+              </div>
+            </div>
+
+            <!-- Right Column: Question List -->
+            <div class="col-span-12 lg:col-span-4">
+              <div class="bg-white p-4 rounded border" style="height: calc(100vh - 250px); overflow-y: auto;">
+                <div class="flex justify-between items-center mb-4">
+                  <h3 class="font-bold text-gray-700">Questions ({{questions.length}})</h3>
+                </div>
+
+                <div class="flex flex-col gap-4">
+                  <mat-card *ngFor="let q of questions; let i = index" class="p-3">
+                    <div class="flex justify-between items-start mb-2">
+                       <div>
+                         <span class="font-bold text-blue-600">Q{{i + 1}}</span>
+                         <span class="text-xs text-gray-500 ml-2">({{getQuestionTypeLabel(q.type)}})</span>
+                         <div class="text-xs text-gray-400">
+                           Page {{q.page}} - 
+                           <button 
+                             class="text-blue-500 hover:underline cursor-pointer"
+                             (click)="scrollToQuestion(q)"
+                             title="Click to scroll to this question on PDF">
+                             Position: ({{q.x | number:'1.0-0'}}, {{q.y | number:'1.0-0'}})
+                           </button>
+                         </div>
+                       </div>
+                       <button mat-icon-button color="warn" (click)="removeQuestion(i)">
+                         <mat-icon>delete</mat-icon>
+                       </button>
+                    </div>
+                    
+                    <!-- Fill-in Blank -->
+                    <div *ngIf="q.type === QuestionType.FILL_IN_BLANK">
+                      <mat-form-field appearance="outline" class="w-full text-sm">
+                        <mat-label>Correct Answer</mat-label>
+                        <input matInput [(ngModel)]="q.correctAnswer" placeholder="Enter correct answer">
+                      </mat-form-field>
+                      <mat-checkbox [(ngModel)]="q.caseSensitive" class="text-sm">Case Sensitive</mat-checkbox>
+                    </div>
+
+                    <!-- Multiple Choice -->
+                    <div *ngIf="q.type === QuestionType.MULTIPLE_CHOICE">
+                      <mat-form-field appearance="outline" class="w-full text-sm mb-2">
+                        <mat-label>Question Text</mat-label>
+                        <textarea matInput [(ngModel)]="q.questionText" rows="2"></textarea>
+                      </mat-form-field>
+
+                      <mat-checkbox [(ngModel)]="q.allowMultiple" class="text-sm mb-2">Allow Multiple Answers</mat-checkbox>
+
+                      <div *ngFor="let opt of q.options; let optIndex = index" class="flex items-center gap-2 mb-2">
+                        <mat-checkbox 
+                          *ngIf="q.allowMultiple"
+                          [checked]="q.correctAnswers.includes(opt)"
+                          (change)="$event.checked ? q.correctAnswers.push(opt) : q.correctAnswers.splice(q.correctAnswers.indexOf(opt), 1)">
+                        </mat-checkbox>
+                        <mat-radio-button 
+                          *ngIf="!q.allowMultiple"
+                          [value]="opt"
+                          [checked]="q.correctAnswers[0] === opt"
+                          (change)="q.correctAnswers = [opt]">
+                        </mat-radio-button>
+                        <mat-form-field appearance="outline" class="flex-1 text-sm">
+                          <mat-label>Option {{String.fromCharCode(65 + optIndex)}}</mat-label>
+                          <input matInput [(ngModel)]="q.options[optIndex]" readonly>
+                        </mat-form-field>
+                      </div>
+                    </div>
+
+                  </mat-card>
+
+                  <div *ngIf="questions.length === 0" class="text-center text-gray-500 mt-10">
+                    <p>No questions added.</p>
+                    <p class="text-sm">Drag on PDF to create a question area.</p>
+                  </div>
+                </div>
+
+                <!-- Question Type Selection Dialog -->
+                <div *ngIf="showQuestionDialog" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                  <div class="bg-white p-6 rounded-lg shadow-xl max-w-md w-full">
+                    <h3 class="text-lg font-bold mb-4">Select Question Type</h3>
+                    <div class="flex flex-col gap-3">
+                      <button mat-raised-button color="primary" (click)="createQuestionFromField(QuestionType.FILL_IN_BLANK)" class="w-full">
+                        <mat-icon>text_fields</mat-icon> Fill-in Blank
+                      </button>
+                      <button mat-raised-button color="accent" (click)="createQuestionFromField(QuestionType.MULTIPLE_CHOICE)" class="w-full">
+                        <mat-icon>checklist</mat-icon> Multiple Choice
+                      </button>
+                      <button mat-stroked-button (click)="cancelQuestionCreation()" class="w-full">
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex justify-end gap-3 mt-6">
+            <button mat-stroked-button (click)="pdfUrl = null; questions = []">
+              <mat-icon>cancel</mat-icon> Cancel
+            </button>
+            <button mat-raised-button color="primary" (click)="saveExam()" [disabled]="questions.length === 0">
+              <mat-icon>save</mat-icon> Save Exam
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </mat-step>
+  </mat-stepper>
+</div>

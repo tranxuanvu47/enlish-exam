@@ -1,0 +1,62 @@
+<div class="h-screen flex flex-col">
+  <!-- Topbar -->
+  <mat-toolbar color="primary" class="z-10 shadow-md">
+    <span>English Exam Platform (Teacher)</span>
+    <span class="flex-auto"></span>
+    
+    <div class="flex items-center gap-2" *ngIf="authService.currentUser$ | async as user; else loginButton">
+      <span class="text-sm">{{ user.email }}</span>
+      <button mat-icon-button [matMenuTriggerFor]="menu">
+        <mat-icon>account_circle</mat-icon>
+      </button>
+      <mat-menu #menu="matMenu">
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Logout</span>
+        </button>
+      </mat-menu>
+    </div>
+
+    <ng-template #loginButton>
+      <button mat-button (click)="openLogin()">
+        <mat-icon class="mr-1">login</mat-icon>
+        Login
+      </button>
+    </ng-template>
+  </mat-toolbar>
+
+  <div class="flex flex-1 overflow-hidden">
+    <!-- Sidebar -->
+    <mat-sidenav-container class="flex-1 h-full">
+      <mat-sidenav mode="side" opened class="w-64 border-r bg-gray-50">
+        <mat-nav-list>
+          <a
+            mat-list-item
+            routerLink="/teacher/dashboard"
+            routerLinkActive="bg-blue-100"
+          >
+            <mat-icon matListItemIcon>dashboard</mat-icon>
+            <span matListItemTitle>Dashboard</span>
+          </a>
+          <a
+            mat-list-item
+            routerLink="/teacher/exams"
+            routerLinkActive="bg-blue-100"
+          >
+            <mat-icon matListItemIcon>library_books</mat-icon>
+            <span matListItemTitle>Exams</span>
+          </a>
+          <a mat-list-item>
+            <mat-icon matListItemIcon>people</mat-icon>
+            <span matListItemTitle>Students</span>
+          </a>
+        </mat-nav-list>
+      </mat-sidenav>
+
+      <!-- Content -->
+      <mat-sidenav-content class="p-6 bg-gray-100">
+        <router-outlet></router-outlet>
+      </mat-sidenav-content>
+    </mat-sidenav-container>
+  </div>
+</div>

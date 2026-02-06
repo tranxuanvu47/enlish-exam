@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fix Angular Material Outline Floating Label overlap */
+/* Provide a background color to hide the border line behind the label */
+.mat-mdc-form-field.mat-form-field-appearance-outline .mat-mdc-floating-label {
+  background-color: white;
+  padding: 0 4px;
+}
+
+/* Ensure body margin/font from generic Material setup is preserved if reset by Tailwind */
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
